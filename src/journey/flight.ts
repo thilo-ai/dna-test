@@ -4,10 +4,12 @@ import { body, MARROW_SITE } from '../scenes/body'
 import { cell, NUCLEUS_CENTRE } from '../scenes/cell'
 import { chromatin, helix, nucleosome } from '../scenes/chromatin'
 import { BEADS, HELIX_SIDE, MIDDLE, TARGET } from '../scenes/dna'
-import type { Scene } from '../scenes/kit'
+import { air, type Scene } from '../scenes/kit'
 import { marrow } from '../scenes/marrow'
 import { CHROMATIN_POSITION, nucleus } from '../scenes/nucleus'
+import { Picture } from './picture'
 import { STOPS } from './stops'
+import { Studio } from './studio'
 
 const FOV = 35
 const HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
@@ -55,25 +57,51 @@ export class Flight {
   private renderer: THREE.WebGLRenderer
   private world = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(FOV, 1, 0.02, 80)
-  private light = new THREE.DirectionalLight('#ffffff', 2.5)
+  private studio: Studio
+  private picture: Picture
   private scenes: Scene[]
   private stops = cameraStops()
   private width = 1
   private height = 1
+  /** Share of full sharpness; drops on graphics cards that cannot keep up. */
+  private sharpness = 1
+  private lastFrame = 0
+  private slowFrames = 0
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
-    this.renderer.setClearColor('#0b0d10')
+    this.renderer = new THREE.WebGLRenderer({ canvas })
     this.scenes = [body(), marrow(), cell(), nucleus(), chromatin(), nucleosome(), helix(), basePair()]
     for (const scene of this.scenes) for (const layer of scene.layers) this.world.add(layer.object)
-    this.world.add(new THREE.HemisphereLight('#ffffff', '#59606e', 1.7), this.light, this.light.target)
+    this.studio = new Studio(this.renderer, this.world)
+    this.picture = new Picture(this.renderer)
   }
 
   resize(width: number, height: number) {
     this.width = width
     this.height = height
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    const ratio = Math.min(window.devicePixelRatio, 2) * this.sharpness
+    this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(width, height, false)
+    this.picture.resize(width * ratio, height * ratio)
+  }
+
+  /** Whether anything moves by itself here: the marrow, the cell and its nucleus. */
+  alive(place: number) {
+    return place > 0.4 && place < 3.9
+  }
+
+  /** Call for every frame of a running animation, with the time in milliseconds. */
+  tick(now: number) {
+    const took = now - this.lastFrame
+    this.lastFrame = now
+    // A long gap means the page was hidden or at rest.
+    if (took > 400) return
+    air.time.value += took / 1000
+    this.slowFrames = took > 30 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1)
+    if (this.slowFrames < 30 || this.sharpness < 0.5) return
+    this.slowFrames = 0
+    this.sharpness *= 0.8
+    this.resize(this.width, this.height)
   }
 
   draw(place: number): View {
@@ -93,11 +121,13 @@ export class Flight {
     const viewHeight = nominal * standBack
     const distance = viewHeight / (2 * HALF)
 
+    let dissolving = 0
     for (const scene of this.scenes) {
       for (const { object, opacity, appear, vanish } of scene.layers) {
         opacity.value = (appear ? 1 - smooth(appear[1], appear[0], nominal) : 1) * (vanish ? smooth(vanish[1], vanish[0], nominal) : 1)
         object.visible = opacity.value > 0.002
         if (!object.visible) continue
+        dissolving = Math.max(dissolving, 4 * opacity.value * (1 - opacity.value))
         object.position.copy(scene.position).sub(target).divideScalar(distance)
         object.scale.setScalar(scene.unit / distance)
       }
@@ -106,13 +136,16 @@ export class Flight {
     const { camera } = this
     camera.quaternion.slerpQuaternions(a.turn, b.turn, t)
     camera.position.set(0, 0, 1).applyQuaternion(camera.quaternion)
-    this.light.position.set(-0.5, 0.8, 1).applyQuaternion(camera.quaternion)
     camera.aspect = aspect
     // The text sits on the left (or below on a phone), so the subject moves the other way.
     const shiftX = narrow ? 0 : -this.width * 0.17
     const shiftY = narrow ? this.height * 0.15 : 0
     camera.setViewOffset(this.width, this.height, shiftX, shiftY, this.width, this.height)
-    this.renderer.render(this.world, camera)
+    air.breath.value = smooth(4e-6, 12e-6, nominal)
+    const centre: [number, number] = [(-2 * shiftX) / this.width, (2 * shiftY) / this.height]
+    const { shading, glow } = this.studio.set(place, camera.quaternion, centre, aspect)
+    // Half-dissolved things are full of holes, which contact shading would take for creases.
+    this.picture.draw(this.world, camera, shading * (1 - 0.6 * dissolving), glow)
     return { viewHeight, pixelsPerMetre: this.height / viewHeight, centreX: this.width / 2 - shiftX }
   }
 
@@ -121,6 +154,8 @@ export class Flight {
       if (o instanceof THREE.Mesh) o.geometry.dispose()
       if (o instanceof THREE.InstancedMesh) o.dispose()
     })
+    this.studio.dispose()
+    this.picture.dispose()
     this.renderer.dispose()
   }
 }

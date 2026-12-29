@@ -15,19 +15,23 @@ const coreRadius = NUCLEOSOME.superhelixRadius / NM - dnaRadius
 
 /** The string of nucleosomes: one plain tube of DNA around short cylinders. */
 export function chromatin(): Scene {
-  const builder = new Builder()
+  const thread = new Builder({ rim: 0.85, glow: 0.08, grain: 0.7 })
+  const beads = new Builder({ rim: 0.75, glow: 0.05, grain: 0.9 })
   const line = BEADS.flatMap((b) => [...b.wrapped.filter((_, i) => i % 6 === 0), ...b.linker.filter((_, i) => i % 9 === 4)])
-  builder.path(line.map((p) => p.origin), dnaRadius, '#a9c6d6', 7, line.length * 2)
+  thread.path(line.map((p) => p.origin), dnaRadius, '#8fb4cc', 14, line.length * 3)
   for (const b of BEADS) {
     const half = b.axis.clone().multiplyScalar(2.6)
-    builder.tube(b.centre.clone().sub(half), b.centre.clone().add(half), coreRadius, '#d98e4a')
+    beads.tube(b.centre.clone().sub(half), b.centre.clone().add(half), coreRadius, '#cf8445', 'coin')
   }
   return {
     unit: NM,
     position: CHROMATIN_POSITION,
-    layers: [builder.layer({ appear: [1400e-9, 800e-9], vanish: [58e-9, 34e-9] })],
+    layers: [thread, beads].map((part) => part.layer({ appear: [1400e-9, 800e-9], vanish: [58e-9, 34e-9] })),
   }
 }
+
+/** How the DNA looks close up. The letters keep their plain, clear colours. */
+const DNA_LOOK = { rim: 0.6, glow: 0.07, grain: 9 }
 
 /** Two backbones and one flat box per base. Box outlines follow the real outlines of the bases. */
 function ladder(builder: Builder, pairs: Pair[], letters: string) {
@@ -35,7 +39,7 @@ function ladder(builder: Builder, pairs: Pair[], letters: string) {
     // The sugar joins at C1′ (−0.248, ±0.535 nm); the backbone runs outside it, 0.9 nm from the axis.
     const angle = Math.atan2(0.535, -0.248)
     const [x, y] = [0.9 * Math.cos(angle), 0.9 * Math.sin(angle) * side]
-    builder.path(pairs.map((p) => inPair(p, x, y)), 0.1, STRANDS[strand], 8, pairs.length * 3)
+    builder.path(pairs.map((p) => inPair(p, x, y)), 0.1, STRANDS[strand], 18, pairs.length * 6)
     pairs.forEach((p, i) => {
       const letter = strand === 0 ? letters[i] : PARTNER[letters[i]]
       const purine = letter === 'A' || letter === 'G'
@@ -50,7 +54,8 @@ function ladder(builder: Builder, pairs: Pair[], letters: string) {
 
 /** One nucleosome close up, with its neighbours: eight histone balls inside the DNA. */
 export function nucleosome(): Scene {
-  const builder = new Builder()
+  const dna = new Builder(DNA_LOOK)
+  const histones = new Builder({ rim: 0.8, glow: 0.05, grain: 3.2 })
   const rand = random(3)
   const anyLetters = (n: number) => Array.from({ length: n }, () => 'ACGT'[Math.floor(rand() * 4)]).join('')
   const near = BEADS.slice(MIDDLE - 2, MIDDLE + 3)
@@ -63,15 +68,16 @@ export function nucleosome(): Scene {
         .clone()
         .addScaledVector(b.axis, h > 3 ? 1.15 : -1.15)
         .add(side.clone().applyAxisAngle(b.axis, a).multiplyScalar(1.55))
-      builder.ball(at, 1.62, HISTONES[h % 4], 'fineBall')
+      const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(h * 1.7 + n, h * 2.3, h * 0.9 + n))
+      histones.ball(at, 1.6, HISTONES[h % 4], 'fineLump', turn)
     }
-    ladder(builder, b.wrapped, anyLetters(b.wrapped.length))
-    if (n !== 2) ladder(builder, b.linker, anyLetters(b.linker.length))
+    ladder(dna, b.wrapped, anyLetters(b.wrapped.length))
+    if (n !== 2) ladder(dna, b.linker, anyLetters(b.linker.length))
   })
   return {
     unit: NM,
     position: CHROMATIN_POSITION,
-    layers: [builder.layer({ appear: [110e-9, 70e-9], vanish: [3.4e-9, 2.2e-9] })],
+    layers: [dna, histones].map((part) => part.layer({ appear: [110e-9, 70e-9], vanish: [3.4e-9, 2.2e-9] })),
   }
 }
 
@@ -79,7 +85,7 @@ export function nucleosome(): Scene {
 export function helix(): Scene {
   const { wrapped, linker } = BEADS[MIDDLE]
   const next = BEADS[MIDDLE + 1].wrapped[0]
-  const builder = new Builder()
+  const builder = new Builder(DNA_LOOK)
   ladder(builder, [wrapped[wrapped.length - 1], ...linker, next], `A${LINKER_LETTERS}C`)
   return {
     unit: NM,

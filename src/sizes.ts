@@ -3,46 +3,14 @@ const mm = 1e-3
 const um = 1e-6
 const nm = 1e-9
 const pm = 1e-12
-const round = (circumference: number) => circumference / (2 * Math.PI)
 
-/** ANSUR II, means of 4,082 men. */
-export const BODY = {
-  stature: 1756 * mm,
-  neckHeight: 1517 * mm,
-  shoulderHeight: 1441 * mm,
-  sternumHeight: 1439 * mm,
-  iliacCrestHeight: 1062 * mm,
-  crotchHeight: 846 * mm,
-  kneeHeight: 488 * mm,
-  ankleHeight: 73 * mm,
-  shoulderBreadth: 416 * mm,
-  hipBreadth: 346 * mm,
-  chestBreadth: 289 * mm,
-  chestDepth: 254 * mm,
-  waistDepth: 238 * mm,
-  headBreadth: 154 * mm,
-  headLength: 200 * mm,
-  upperArm: 335 * mm,
-  forearm: 268 * mm,
-  hand: 193 * mm,
-  handBreadth: 88 * mm,
-  footLength: 271 * mm,
-  footBreadth: 102 * mm,
-  neckRadius: round(398 * mm),
-  thighRadius: round(625 * mm),
-  calfRadius: round(392 * mm),
-  ankleRadius: round(229 * mm),
-  upperArmRadius: round(358 * mm),
-  forearmRadius: round(310 * mm),
-  wristRadius: round(176 * mm),
-}
+/** ANSUR II, mean of 4,082 men. The figure is scaled to it; its proportions are those of the MakeHuman model. */
+export const BODY = { stature: 1756 * mm }
 
-const strutThickness = 131.3 * um
-const boneFraction = 0.11
 export const MARROW = {
-  strutThickness,
-  /** Parfitt's plate model: thickness × (1 / bone fraction − 1). */
-  strutGap: strutThickness * (1 / boneFraction - 1),
+  /** The thickest and densest hip bone in a study of 100 people. The sponge is built to match both. */
+  strutThickness: 162 * um,
+  boneFraction: 0.23,
   fatCell: 57 * um,
   sinus: 40 * um,
   redCell: 7.5 * um,
@@ -52,9 +20,13 @@ export const MARROW = {
 const cell = 13.5 * um
 export const CELL = {
   diameter: cell,
-  /** Nucleus : cytoplasm = 4 : 1 by area in a flat smear. */
-  nucleus: cell * Math.sqrt(4 / 5),
+  /** Nucleus : cytoplasm = 2 : 1 by area: it falls from 4 : 1 at this stage to 1 : 1 at the next. */
+  nucleus: cell * Math.sqrt(2 / 3),
   pore: 105 * nm,
+  mitochondrionWidth: 500 * nm,
+  mitochondrionLength: [1000 * nm, 2000 * nm],
+  /** In one slice through the whole cell. */
+  mitochondriaPerSlice: 13,
 }
 
 export const DNA = {
