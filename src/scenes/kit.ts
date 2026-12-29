@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 export type Vec = [number, number, number]
 
@@ -332,17 +331,6 @@ const BALL_FINE = new THREE.IcosahedronGeometry(1, 12)
 const BALL = new THREE.IcosahedronGeometry(1, 5)
 const BALL_ROUGH = new THREE.IcosahedronGeometry(1, 2)
 const TUBE = new THREE.CylinderGeometry(1, 1, 1, 24, 1)
-const BOX = new RoundedBoxGeometry(1, 1, 1, 3, 0.14)
-/** A thick coin with soft edges, one unit high like the tube. */
-const COIN = new THREE.LatheGeometry(
-  [
-    new THREE.Vector2(0, -0.5),
-    ...Array.from({ length: 7 }, (_, i) => (i / 6) * (Math.PI / 2)).map((a) => new THREE.Vector2(0.72 + 0.28 * Math.sin(a), -0.24 - 0.26 * Math.cos(a))),
-    ...Array.from({ length: 7 }, (_, i) => (i / 6) * (Math.PI / 2)).map((a) => new THREE.Vector2(0.72 + 0.28 * Math.cos(a), 0.24 + 0.26 * Math.sin(a))),
-    new THREE.Vector2(0, 0.5),
-  ],
-  40,
-)
 const lump = (detail: number, seed: number) => shapeBall(new THREE.IcosahedronGeometry(1, detail), (d) => 1 + 0.07 * uneven(d, seed))
 const LUMP_FINE = lump(16, 2.4)
 const LUMP = lump(9, 2.4)
@@ -364,14 +352,12 @@ const RING = new THREE.TorusGeometry(0.76, 0.24, 8, 22).rotateX(Math.PI / 2)
 const UP = new THREE.Vector3(0, 1, 0)
 
 type Item = { matrix: THREE.Matrix4; color: THREE.Color }
-type Shape = 'ball' | 'fineBall' | 'roughBall' | 'tube' | 'coin' | 'box' | 'fineLump' | 'lump' | 'roughLump' | 'disc' | 'ring'
+type Shape = 'ball' | 'fineBall' | 'roughBall' | 'tube' | 'fineLump' | 'lump' | 'roughLump' | 'disc' | 'ring'
 const SHAPES: Record<Shape, THREE.BufferGeometry> = {
   ball: BALL,
   fineBall: BALL_FINE,
   roughBall: BALL_ROUGH,
   tube: TUBE,
-  coin: COIN,
-  box: BOX,
   fineLump: LUMP_FINE,
   lump: LUMP,
   roughLump: LUMP_ROUGH,
@@ -395,20 +381,22 @@ export class Builder {
 
   /** A shape of its own, already in the scene's coordinates. */
   mesh(geometry: THREE.BufferGeometry, color: string, side?: THREE.Side) {
-    const material = this.material(color, side)
-    // A shape may bring its own colours.
-    if (geometry.hasAttribute('color')) {
-      material.vertexColors = true
-      material.color.set('#ffffff')
-    }
-    this.extra.push(new THREE.Mesh(geometry, material))
+    this.extra.push(new THREE.Mesh(geometry, this.materialFor(geometry, color, side)))
     return this
   }
 
-  /** The same shape at several places. */
-  repeat(geometry: THREE.BufferGeometry, color: string, places: THREE.Vector3[]) {
-    const mesh = new THREE.InstancedMesh(geometry, this.material(color), places.length)
-    places.forEach((p, i) => mesh.setMatrixAt(i, new THREE.Matrix4().makeTranslation(p)))
+  /** A shape may bring its own colours. */
+  private materialFor(geometry: THREE.BufferGeometry, color: string, side?: THREE.Side) {
+    const own = geometry.hasAttribute('color')
+    const material = this.material(own ? '#ffffff' : color, side)
+    material.vertexColors = own
+    return material
+  }
+
+  /** The same shape at several places, or turned and moved in several ways. */
+  repeat(geometry: THREE.BufferGeometry, color: string, places: (THREE.Vector3 | THREE.Matrix4)[]) {
+    const mesh = new THREE.InstancedMesh(geometry, this.materialFor(geometry, color), places.length)
+    places.forEach((p, i) => mesh.setMatrixAt(i, p instanceof THREE.Matrix4 ? p : new THREE.Matrix4().makeTranslation(p)))
     this.extra.push(mesh)
     return this
   }
@@ -425,17 +413,12 @@ export class Builder {
     return this
   }
 
-  tube(a: THREE.Vector3, b: THREE.Vector3, radius: number, color: string, shape: 'tube' | 'coin' = 'tube') {
+  tube(a: THREE.Vector3, b: THREE.Vector3, radius: number, color: string) {
     const along = b.clone().sub(a)
     const length = along.length()
     const turn = new THREE.Quaternion().setFromUnitVectors(UP, along.divideScalar(length))
     const middle = a.clone().add(b).multiplyScalar(0.5)
-    this.add(shape, new THREE.Matrix4().compose(middle, turn, new THREE.Vector3(radius, length, radius)), color)
-    return this
-  }
-
-  box(at: THREE.Vector3, size: Vec, color: string, turn = new THREE.Quaternion()) {
-    this.add('box', new THREE.Matrix4().compose(at, turn, new THREE.Vector3(...size)), color)
+    this.add('tube', new THREE.Matrix4().compose(middle, turn, new THREE.Vector3(radius, length, radius)), color)
     return this
   }
 

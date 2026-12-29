@@ -67,39 +67,31 @@ const ROWS: Row[] = [
   },
   {
     what: 'DNA between two nucleosomes',
-    size: '36 base pairs, 12 nm',
-    note: 'One nucleosome every 183 base pairs, measured in a human cell line (HeLa).',
+    size: '37 base pairs, 12 nm',
+    note: 'One nucleosome every 183 base pairs, measured in a human cell line (HeLa). Of those, 146 are wrapped in the structure below.',
     links: [['Cai et al., Mol. Biol. Cell, 2018', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6233054/']],
   },
   {
     what: 'Nucleosome',
-    size: '147 base pairs in 1.82 turns, 11 nm across',
-    note: 'We fitted a coil to this crystal structure: radius 4.2 nm, 2.58 nm per turn. Textbooks give 1.65 to 1.75 turns.',
+    size: '146 base pairs in 1.8 turns, 11 nm across',
+    note: 'Crystal structure 1AOI, measured with X-rays to a resolution of 0.28 nm, by K. Luger, A. W. Mäder, R. K. Richmond, D. F. Sargent and T. J. Richmond. The DNA has a human sequence; the histones are those of a frog.',
     links: [
-      ['Structure 1KX5, Protein Data Bank', 'https://www.rcsb.org/structure/1KX5'],
-      ['Davey et al., J. Mol. Biol., 2002', 'https://doi.org/10.1016/S0022-2836(02)00386-8'],
+      ['Entry 1AOI, Protein Data Bank', 'https://www.rcsb.org/structure/1AOI'],
+      ['Luger et al., Nature, 1997', 'https://doi.org/10.1038/38444'],
     ],
   },
   {
-    what: 'Double helix',
-    size: '2 nm wide, 0.34 nm per base pair, 10.5 base pairs per turn',
+    what: 'Double helix and its atoms',
+    size: '0.34 nm per base pair, 10.1 base pairs per turn; 1.05 nm between the two sugars of the last pair',
+    note: 'Crystal structure 1BNA, measured with X-rays to a resolution of 0.19 nm, by H. R. Drew, R. M. Wing, T. Takano, C. Broka, S. Tanaka, K. Itakura and R. E. Dickerson. It has 12 base pairs: CGCGAATTCGCG. The pair at the end is adenine 6 and thymine 19.',
     links: [
-      ['Watson and Crick, Nature, 1953', 'https://doi.org/10.1038/171737a0'],
-      ['BioNumbers 100668', 'https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100668'],
-    ],
-  },
-  {
-    what: 'Positions of the atoms',
-    size: '1.07 nm between the two sugars',
-    note: 'Distances within each base agree with crystal structure 1BNA to within 0.008 nm.',
-    links: [
-      ['Olson et al., J. Mol. Biol., 2001', 'https://doi.org/10.1006/jmbi.2001.4987'],
-      ['Structure 1BNA, Protein Data Bank', 'https://www.rcsb.org/structure/1BNA'],
+      ['Entry 1BNA, Protein Data Bank', 'https://www.rcsb.org/structure/1BNA'],
+      ['Drew et al., PNAS, 1981', 'https://doi.org/10.1073/pnas.78.4.2179'],
     ],
   },
   {
     what: 'Size of the atoms',
-    size: 'Radius: C 73, N 71, O 66, H 31 pm',
+    size: 'Radius: C 73, N 71, O 66, P 107, H 31 pm',
     links: [['Cordero et al., Dalton Transactions, 2008', 'https://doi.org/10.1039/b801115j']],
   },
 ]
@@ -110,10 +102,10 @@ const SIMPLIFIED: [string, string][] = [
   ['The marrow', 'The bone is a pattern of round holes that repeats every 5 mm. Only a small patch is filled with cells, cut flat so you can see in; further out, plain red stands in for them. The young cells sit closer together and more neatly than in life. In front of the cut we left only a few loose cells, so you can see past them.'],
   ['The cell', 'We took a wedge out of the cell and its nucleus. Of everything between them only the mitochondria are drawn, and only those along the cut; haemoglobin and ribosomes are just a speckled red. The outer wall is drawn much thicker than it is, and all bumps are by eye.'],
   ['The nucleus', 'The chromatin is bundled into smooth ropes 0.3 µm thick, one shade for each chromosome. In life it is a tangle of far thinner threads, like the few that hang loose in the opening. The number of pores is made up, and the wall is drawn much thicker than it is.'],
-  ['The chromatin', 'We have pulled the string of nucleosomes out straight, evenly spaced. That makes it looser and wider than the 24 nm thread it replaces. In the cell it is folded and irregular.'],
-  ['The nucleosome', 'Eight lumpy balls of the same size stand in for the histones, sized to fill the space inside the DNA. Their loose tails are missing, and so is the linker histone.'],
-  ['The double helix', 'The two backbones are smooth tubes. All letters are examples, not a real sequence.'],
-  ['The base pair', 'It is perfectly flat. Of each sugar only the first carbon is shown, and the rest of the backbone is left out. Atoms have no hard edge; each ball shows how close its bonded neighbours come.'],
+  ['The chromatin', 'Every nucleosome is the same measured one, and we joined them into an even, open zigzag. That makes the string wider than the 24 nm thread it replaces. In the cell it is folded and irregular. From afar the DNA is a plain tube along its measured path.'],
+  ['The nucleosome', 'The histones are smooth skins around their measured atoms. Most of their loose tails did not show up in the crystal, so they are missing, and so is the linker histone. The DNA is drawn as ribbons and plates that run through its atoms.'],
+  ['The double helix', 'The measured helix has 12 base pairs and we need 37, so we repeat it: three copies in a row and the first pair of a fourth. We also bent it by 12° at four of the seams, or the string would fold up into a tight coil. The first link of each measured strand has no phosphate, so it borrows the shape of its neighbour’s. Where two pieces meet, the backbone has a small gap: up to 0.32 nm between two atoms that are normally 0.16 nm apart. The letters are those of the crystal, not of a human gene.'],
+  ['The base pair', 'All atoms sit where they were measured, except hydrogen: X-rays hardly see it, so we added it where chemistry puts it. The strands go on in both directions, but we show only this pair. Atoms have no hard edge; each ball shows how close its bonded neighbours come.'],
   ['The ruler', 'It is exact for whatever is at the centre of the scene. Things nearer to you look larger, and things further away look smaller, as in any photo.'],
 ]
 
@@ -164,6 +156,9 @@ export function Sources() {
         <a href="https://aaryan1524.github.io/Visualize/lessons/turbofan-studio.html">jet engine lesson</a>.
         <br />
         The body is based on a model by the <a href="https://github.com/makehumancommunity/makehuman">MakeHuman community</a>, released as CC0.
+        <br />
+        The nucleosome and the double helix are entries <a href="https://www.rcsb.org/structure/1AOI">1AOI</a> (Luger et al., 1997) and{' '}
+        <a href="https://www.rcsb.org/structure/1BNA">1BNA</a> (Drew et al., 1981) of the <a href="https://www.wwpdb.org/">Protein Data Bank</a>, whose files are free to use under CC0.
       </footer>
     </section>
   )

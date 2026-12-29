@@ -30,20 +30,17 @@ export const CELL = {
 }
 
 export const DNA = {
+  /** Only for the plain thread seen from afar. Close up, the shapes come from the atoms in src/structures. */
   diameter: 2 * nm,
-  rise: 0.34 * nm,
-  basePairsPerTurn: 10.5,
   fibre: 24 * nm,
 }
 
 export const NUCLEOSOME = {
-  basePairs: 147,
-  linkerBasePairs: 183 - 147,
-  /** Fitted to the DNA axis of crystal structure 1KX5. */
-  superhelixRadius: 4.2 * nm,
-  superhelixPitch: 2.58 * nm,
-  turns: 1.82,
+  /** One nucleosome every 183 base pairs, 146 of them wrapped as in crystal structure 1AOI. */
+  linkerBasePairs: 183 - 146,
+  /** Bend at each of four seams in a linker, in radians. Chosen by eye, within what heat alone does to DNA. */
+  linkerBend: (12 * Math.PI) / 180,
 }
 
 /** Covalent radii. */
-export const ATOM_RADIUS = { C: 73 * pm, N: 71 * pm, O: 66 * pm, H: 31 * pm }
+export const ATOM_RADIUS = { C: 73 * pm, N: 71 * pm, O: 66 * pm, P: 107 * pm, H: 31 * pm }
