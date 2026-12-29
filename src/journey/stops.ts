@@ -55,7 +55,7 @@ export const STOPS: Stop[] = [
     view: 17e-9,
     size: '11 nm across',
     title: 'One nucleosome',
-    text: 'Eight histone proteins form the core. Around them go 147 base pairs of DNA, not quite two turns, always winding to the left.',
+    text: 'Eight histone proteins form the core. Around them go 146 base pairs of DNA, not quite two turns, always winding to the left. Every shape here follows the atoms measured in a real crystal: entry 1AOI of the Protein Data Bank.',
   },
   {
     id: 'helix',
@@ -63,15 +63,15 @@ export const STOPS: Stop[] = [
     view: 6.4e-9,
     size: '2 nm wide',
     title: 'The double helix',
-    text: 'Two strands wind around each other, joined by pairs of letters. A always sits opposite T, and G opposite C. Green is A, red is T, yellow is G and blue is C.',
+    text: 'Two strands wind around each other, joined by pairs of letters. A always sits opposite T, and G opposite C. Green is A, red is T, yellow is G and blue is C. Each ball is an atom, placed as measured in entry 1BNA. That helix is only 12 pairs long, so we repeat it.',
   },
   {
     id: 'pair',
     name: 'Base pair',
-    view: 1.75e-9,
-    size: '1.07 nm between the two sugars',
-    title: 'The atoms of one base pair',
-    text: 'Adenine on one side, thymine on the other, held together by two hydrogen bonds. Your cells hold billions of pairs like this one.',
+    view: 2.1e-9,
+    size: '1.05 nm between the two sugars',
+    title: 'One A–T pair, atom by atom',
+    text: 'Adenine and thymine, held together by two hydrogen bonds, each with its sugar and phosphate. Grey is carbon, blue nitrogen, red oxygen, orange phosphorus and white hydrogen. Your cells hold billions of pairs like this one.',
   },
 ]
 

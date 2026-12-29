@@ -25,14 +25,15 @@ const facing = (towardsCamera: THREE.Vector3, up: THREE.Vector3) =>
 function cameraStops() {
   const front = facing(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0))
   const middle = BEADS[MIDDLE]
-  const target = CHROMATIN_POSITION.clone().addScaledVector(TARGET.origin, 1e-9)
+  const target = CHROMATIN_POSITION.clone().addScaledVector(TARGET.pair.origin, 1e-9)
 
   const face = middle.axis.clone().multiplyScalar(Math.sign(middle.axis.dot(HELIX_SIDE)) || 1)
   const beadSide = face.multiplyScalar(1.1).add(HELIX_SIDE).normalize()
-  const along = TARGET.z.clone().multiplyScalar(TARGET.z.y < 0 ? -1 : 1)
+  const { x, z } = TARGET.pair
+  const along = z.clone().multiplyScalar(z.y < 0 ? -1 : 1)
   const helixUp = along.clone().applyAxisAngle(HELIX_SIDE, -0.45)
   // For the last stop, look straight down the helix, from the side that needs the smaller turn.
-  const down = TARGET.z.clone().multiplyScalar(TARGET.z.dot(helixUp) < 0 ? -1 : 1)
+  const down = z.clone().multiplyScalar(z.dot(helixUp) < 0 ? -1 : 1)
 
   return [
     { at: new THREE.Vector3(0, 0.9, 0), turn: front },
@@ -42,7 +43,7 @@ function cameraStops() {
     { at: CHROMATIN_POSITION, turn: front },
     { at: CHROMATIN_POSITION, turn: facing(beadSide, helixUp) },
     { at: target, turn: facing(HELIX_SIDE, helixUp) },
-    { at: target, turn: facing(down, TARGET.x) },
+    { at: target, turn: facing(down, x) },
   ]
 }
 

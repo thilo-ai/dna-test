@@ -15,6 +15,7 @@ npm run build
 ## How it works
 
 - `src/sizes.ts` holds every measured size, in metres. The scenes take their sizes from there.
+- `src/structures/` holds the measured structures `1AOI.pdb` and `1BNA.pdb`, unchanged from the Protein Data Bank. `pdb.ts` reads the atoms and finds the base pairs; `src/scenes/dna.ts` joins the pieces into the string of nucleosomes, repeating the 12 base pairs of 1BNA to fill each linker.
 - `src/scenes/` has one file per scale. Each scene has its own unit and a true position in the body, so the next scene really sits inside the previous one.
 - `src/journey/flight.ts` moves the camera. Positions are kept in metres in double precision and rescaled around the point of interest before drawing, which keeps them exact at every scale.
 - `src/journey/studio.ts` holds the lights and the mood of each stop; `src/journey/picture.ts` adds contact shading, glow and film-like colour.
@@ -33,6 +34,11 @@ Every push to `main` builds the site and copies it to https://dna-test.demo.thil
 The light and the matte look were inspired by [Visualize](https://github.com/Aaryan1524/Visualize) by Aaryan1524, in particular its [jet engine lesson](https://aaryan1524.github.io/Visualize/lessons/turbofan-studio.html).
 
 The body is based on the base model of [MakeHuman](https://github.com/makehumancommunity/makehuman), which its authors released as [CC0](https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md).
+
+The nucleosome and the double helix are built from the atom positions in two entries of the [Protein Data Bank](https://www.wwpdb.org/), whose files are free to use under [CC0](https://creativecommons.org/publicdomain/zero/1.0/):
+
+- [1AOI](https://www.rcsb.org/structure/1AOI): K. Luger, A. W. Mäder, R. K. Richmond, D. F. Sargent, T. J. Richmond. Crystal structure of the nucleosome core particle at 2.8 Å resolution. Nature 389, 251 (1997). [doi:10.1038/38444](https://doi.org/10.1038/38444)
+- [1BNA](https://www.rcsb.org/structure/1BNA): H. R. Drew, R. M. Wing, T. Takano, C. Broka, S. Tanaka, K. Itakura, R. E. Dickerson. Structure of a B-DNA dodecamer: conformation and dynamics. PNAS 78, 2179 (1981). [doi:10.1073/pnas.78.4.2179](https://doi.org/10.1073/pnas.78.4.2179)
 
 ## License
 
