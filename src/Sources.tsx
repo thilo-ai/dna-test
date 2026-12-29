@@ -90,6 +90,12 @@ const ROWS: Row[] = [
     ],
   },
   {
+    what: 'All the DNA of one cell',
+    size: '2.05 m',
+    note: 'The 46 chromosomes of a man, laid end to end: 6.27 billion base pairs. For a woman it is 2.08 m.',
+    links: [['Piovesan et al., BMC Research Notes, 2019', 'https://doi.org/10.1186/s13104-019-4137-z']],
+  },
+  {
     what: 'Size of the atoms',
     size: 'Radius: C 73, N 71, O 66, P 107, H 31 pm',
     links: [['Cordero et al., Dalton Transactions, 2008', 'https://doi.org/10.1039/b801115j']],
@@ -106,6 +112,9 @@ const SIMPLIFIED: [string, string][] = [
   ['The nucleosome', 'The histones are smooth skins around their measured atoms. Most of their loose tails did not show up in the crystal, so they are missing, and so is the linker histone. The DNA is drawn as ribbons and plates that run through its atoms.'],
   ['The double helix', 'The measured helix has 12 base pairs and we need 37, so we repeat it: three copies in a row and the first pair of a fourth. We also bent it by 12° at four of the seams, or the string would fold up into a tight coil. The first link of each measured strand has no phosphate, so it borrows the shape of its neighbour’s. Where two pieces meet, the backbone has a small gap: up to 0.32 nm between two atoms that are normally 0.16 nm apart. The letters are those of the crystal, not of a human gene.'],
   ['The base pair', 'All atoms sit where they were measured, except hydrogen: X-rays hardly see it, so we added it where chemistry puts it. The strands go on in both directions, but we show only this pair. Atoms have no hard edge; each ball shows how close its bonded neighbours come.'],
+  ['Pulling the strands apart', 'The piece you can pull is two copies of the measured helix, stacked with its average step. The closed part spins as you pull, as it must when a helix unwinds. How the freed strands bend and stretch is drawn by eye. In a cell, proteins do the pulling.'],
+  ['Packing the DNA', 'You see one short stretch, while the length counts all the DNA of the cell as if it were packed the same way. The thread keeps its true length while it winds up. The string is the even zigzag of the journey, which makes it 11 times shorter; other spacings give other numbers. The way from there to the nucleus is made up: a cell never spreads its threads out like that, and between the two the numbers simply slide. The packed ropes are far thicker than the real thread, and we cut a window into the wall.'],
+  ['On a phone', 'There are fewer cells in the marrow and fewer, thicker ropes in the nucleus you can pack, and the surfaces are plainer. All sizes stay the same.'],
   ['The ruler', 'It is exact for whatever is at the centre of the scene. Things nearer to you look larger, and things further away look smaller, as in any photo.'],
 ]
 

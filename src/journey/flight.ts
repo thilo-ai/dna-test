@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PHONE } from '../device'
 import { basePair } from '../scenes/basePair'
 import { body, MARROW_SITE } from '../scenes/body'
 import { cell, NUCLEUS_CENTRE } from '../scenes/cell'
@@ -69,7 +70,10 @@ export class Flight {
   private lastFrame = 0
   private slowFrames = 0
 
-  constructor(canvas: HTMLCanvasElement) {
+  /** On a narrow screen the text takes the lower part; this much is left for the model, in pixels. */
+  private free = 1
+
+  constructor(readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas })
     this.scenes = [body(), marrow(), cell(), nucleus(), chromatin(), nucleosome(), helix(), basePair()]
     for (const scene of this.scenes) for (const layer of scene.layers) this.world.add(layer.object)
@@ -77,10 +81,11 @@ export class Flight {
     this.picture = new Picture(this.renderer)
   }
 
-  resize(width: number, height: number) {
+  resize(width: number, height: number, free = height) {
     this.width = width
     this.height = height
-    const ratio = Math.min(window.devicePixelRatio, 2) * this.sharpness
+    this.free = free
+    const ratio = Math.min(window.devicePixelRatio, PHONE ? 1.5 : 2) * this.sharpness
     this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(width, height, false)
     this.picture.resize(width * ratio, height * ratio)
@@ -102,10 +107,11 @@ export class Flight {
     if (this.slowFrames < 30 || this.sharpness < 0.5) return
     this.slowFrames = 0
     this.sharpness *= 0.8
-    this.resize(this.width, this.height)
+    this.resize(this.width, this.height, this.free)
   }
 
-  draw(place: number): View {
+  /** With `alone`, there is no text beside the model and it sits in the middle. */
+  draw(place: number, alone = false): View {
     const i = Math.min(Math.floor(place), this.stops.length - 2)
     const t = place - i
     const [a, b] = [this.stops[i], this.stops[i + 1]]
@@ -118,7 +124,8 @@ export class Flight {
     // On a narrow screen, stand further back so the same things fit across.
     const aspect = this.width / this.height
     const narrow = aspect < 1.15
-    const standBack = narrow ? 1 + (Math.max(1, 0.95 / aspect) - 1) * smooth(0, 1, place) + 0.3 : 1
+    const across = 1.3 + (Math.max(1, 0.95 / aspect) - 1) * smooth(0, 1, place)
+    const standBack = narrow ? Math.max(across, (1.04 * this.height) / this.free) : 1
     const viewHeight = nominal * standBack
     const distance = viewHeight / (2 * HALF)
 
@@ -139,15 +146,15 @@ export class Flight {
     camera.position.set(0, 0, 1).applyQuaternion(camera.quaternion)
     camera.aspect = aspect
     // The text sits on the left (or below on a phone), so the subject moves the other way.
-    const shiftX = narrow ? 0 : -this.width * 0.17
-    const shiftY = narrow ? this.height * 0.15 : 0
+    const shiftX = narrow || alone ? 0 : -this.width * 0.17
+    const shiftY = narrow ? (this.height - this.free) / 2 : 0
     camera.setViewOffset(this.width, this.height, shiftX, shiftY, this.width, this.height)
     air.breath.value = smooth(4e-6, 12e-6, nominal)
     const centre: [number, number] = [(-2 * shiftX) / this.width, (2 * shiftY) / this.height]
     const { shading, glow } = this.studio.set(place, camera.quaternion, centre, aspect)
     // Half-dissolved things are full of holes, which contact shading would take for creases.
     this.picture.draw(this.world, camera, shading * (1 - 0.6 * dissolving), glow)
-    return { viewHeight, pixelsPerMetre: this.height / viewHeight, centreX: this.width / 2 - shiftX }
+    return { viewHeight: (viewHeight * (narrow ? this.free : this.height)) / this.height, pixelsPerMetre: this.height / viewHeight, centreX: this.width / 2 - shiftX }
   }
 
   dispose() {

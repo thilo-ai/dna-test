@@ -11,14 +11,14 @@ import { skinOf, type Solid } from './soft'
 const NM = 1e-9
 /** H3, H4, H2A, H2B. */
 const HISTONE_COLOR = ['#d98e4a', '#c9705a', '#d6b04f', '#b98a63']
-const LETTER_COLOR: Record<string, string> = { A: '#5cb86a', T: '#e2574c', G: '#efb63e', C: '#4c8be0' }
-const STRANDS = ['#e8e4da', '#8fb7c9']
+export const LETTER_COLOR: Record<string, string> = { A: '#5cb86a', T: '#e2574c', G: '#efb63e', C: '#4c8be0' }
+export const STRANDS = ['#e8e4da', '#8fb7c9']
 
 /**
  * One smooth skin around measured atoms. Every atom adds a soft cloud to a grid, and the skin runs where the
  * clouds are as thick as at the given distance from a single atom.
  */
-function skinAround(atoms: THREE.Vector3[], radius: number, soft: number, step: number) {
+export function skinAround(atoms: THREE.Vector3[], radius: number, soft: number, step: number) {
   const reach = soft * 3.2
   const box = new THREE.Box3().setFromPoints(atoms).expandByScalar(reach + step * 2)
   const [low, size] = [box.min.toArray(), box.getSize(new THREE.Vector3()).toArray()]
@@ -64,12 +64,12 @@ export function chromatin(): Scene {
 }
 
 /** How the DNA looks close up. The letters keep their plain, clear colours. */
-const DNA_LOOK = { rim: 0.6, glow: 0.07, grain: 9 }
+export const DNA_LOOK = { rim: 0.6, glow: 0.07, grain: 9 }
 
 const HEXAGON = ['N1', 'C2', 'N3', 'C4', 'C5', 'C6']
 const PURINE_OUTLINE = ['N1', 'C2', 'N3', 'C4', 'N9', 'C8', 'N7', 'C5', 'C6']
 /** A flat plate whose corners are the atoms in the rings of one base, a little enlarged. */
-function plate(r: Residue, move: THREE.Matrix4) {
+export function plate(r: Residue, move: THREE.Matrix4) {
   const names = isPurine(r) ? PURINE_OUTLINE : HEXAGON
   const ring = names.map((n) => atomAt(r, n).clone().applyMatrix4(move))
   const middle = ring.reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(ring.length)

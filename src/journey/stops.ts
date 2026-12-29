@@ -6,6 +6,8 @@ export type Stop = {
   size: string
   title: string
   text: string
+  /** The same for the series of still pictures, where it has to differ. */
+  still?: string
 }
 
 export const STOPS: Stop[] = [
@@ -16,6 +18,7 @@ export const STOPS: Stop[] = [
     size: '1.76 m tall',
     title: 'From the body to the atoms of DNA',
     text: 'Scroll, and the camera flies into this body without a cut, down to single atoms. Keep an eye on the ruler: it is right all the way.',
+    still: 'Eight pictures lead into this body, down to single atoms. Keep an eye on the ruler below each one: it is right all the way.',
   },
   {
     id: 'marrow',
