@@ -45,7 +45,8 @@ function amino([x, y]: [number, number], [cx, cy]: [number, number]) {
 }
 
 export function basePair(): Scene {
-  const builder = new Builder()
+  const builder = new Builder({ rim: 0.55, glow: 0.05 })
+  const bonds = new Builder({ rim: 0.6, glow: 1.1 })
   const put = (element: Element, [x, y]: [number, number], side: number, z = 0) =>
     builder.ball(inPair(TARGET, x / 10, (side * y) / 10, z / 10), ATOM_RADIUS[element] / NM, ELEMENT_COLOR[element], 'fineBall')
 
@@ -71,7 +72,7 @@ export function basePair(): Scene {
   const bond = (a: [number, number], b: [number, number]) => {
     const p = inPair(TARGET, a[0] / 10, a[1] / 10)
     const q = inPair(TARGET, b[0] / 10, -b[1] / 10)
-    for (let i = 0; i < 4; i++) builder.ball(p.clone().lerp(q, 0.46 + i * 0.09), 0.009, '#ffd166')
+    for (let i = 0; i < 4; i++) bonds.ball(p.clone().lerp(q, 0.46 + i * 0.09), 0.009, '#ffd166')
   }
   bond(ADENINE.N6, THYMINE.O4)
   bond(THYMINE.N3.map((n, i) => (i ? -n : n)) as [number, number], ADENINE.N1.map((n, i) => (i ? -n : n)) as [number, number])
@@ -79,6 +80,6 @@ export function basePair(): Scene {
   return {
     unit: NM,
     position: CHROMATIN_POSITION,
-    layers: [builder.layer({ appear: [6e-9, 4.4e-9] })],
+    layers: [builder, bonds].map((part) => part.layer({ appear: [6e-9, 4.4e-9] })),
   }
 }

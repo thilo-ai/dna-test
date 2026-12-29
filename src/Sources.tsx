@@ -2,16 +2,19 @@ type Row = { what: string; size: string; note?: string; links: [label: string, u
 
 const ROWS: Row[] = [
   {
-    what: 'Body height and limbs',
-    size: '1.756 m, plus 27 other measures',
-    note: 'Averages of 4,082 men in the US Army, so fitter and less varied than people in general.',
-    links: [['ANSUR II survey, 2012', 'https://www.openlab.psu.edu/ansur2/']],
+    what: 'Body height',
+    size: '1.756 m',
+    note: 'The average of 4,082 men in the US Army. The shape of the body is a ready-made model, scaled to this height.',
+    links: [
+      ['ANSUR II survey, 2012', 'https://www.openlab.psu.edu/ansur2/'],
+      ['Body model: MakeHuman', 'https://github.com/makehumancommunity/makehuman'],
+    ],
   },
   {
     what: 'Bone struts',
-    size: '131 µm thick, 1.06 mm apart',
-    note: 'Hip bone of women over 71. The gap is worked out from thickness and an 11% share of bone.',
-    links: [['Reference values in a 2014 case report, table 2', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4254865/']],
+    size: 'About 0.16 mm thick and 0.54 mm apart',
+    note: 'The thick end of 100 hip bones from people aged 31 to 78: at most 162 µm thick, with 23% of the space filled by bone. Their average was 105 µm and 17%.',
+    links: [['Cvijanović et al., Periodicum Biologorum, 2015, table 1', 'https://hrcak.srce.hr/file/205806']],
   },
   {
     what: 'Fat cells in marrow',
@@ -38,9 +41,19 @@ const ROWS: Row[] = [
   },
   {
     what: 'Its nucleus',
-    size: '12 µm',
-    note: 'Worked out from the 4 : 1 ratio of nucleus to cytoplasm, read as areas. We found no direct measurement.',
+    size: '11 µm',
+    note: 'We found no direct measurement. The ratio of nucleus to cytoplasm falls from 4 : 1 at this stage to 1 : 1 at the next. We drew a cell in between, at 2 : 1, and read the ratio as areas.',
     links: [['Red blood cell maturation, Open Education Alberta', 'https://pressbooks.openeducationalberta.ca/mlsci/chapter/red-blood-cell-maturation/']],
+  },
+  {
+    what: 'Mitochondria',
+    size: '0.5 µm wide, 1 to 2 µm long; 13 in one slice',
+    note: 'The number was counted in this kind of cell. The width and the length of 2 µm are rules of thumb for cells in general.',
+    links: [
+      ['Number: Frontiers in Physiology, 2022', 'https://doi.org/10.3389/fphys.2021.791691'],
+      ['Width: BioNumbers 110892', 'https://bionumbers.hms.harvard.edu/bionumber.aspx?id=110892'],
+      ['Length: BioNumbers 101798', 'https://bionumbers.hms.harvard.edu/bionumber.aspx?id=101798'],
+    ],
   },
   {
     what: 'Pores in the nucleus',
@@ -92,13 +105,13 @@ const ROWS: Row[] = [
 ]
 
 const SIMPLIFIED: [string, string][] = [
-  ['Everything is a ball, a tube or a box', 'Colours are made up. Anything smaller than the wavelength of light has no colour at all.'],
-  ['The body', 'Widths, lengths and girths are measured. The shapes between them, and all of the bones, are drawn by eye.'],
-  ['The marrow', 'Only a small patch is filled with cells, cut flat so you can see in. The young cells sit closer together and more neatly than in life.'],
-  ['The cell', 'We leave out everything between the wall and the nucleus: mitochondria, ribosomes, haemoglobin. The cell and its nucleus are shown cut open, and both are perfectly round.'],
-  ['The nucleus', 'Only a tiny part of the chromatin is drawn; the real nucleus is far more crowded. The number of pores is made up.'],
+  ['Colours, light and glow', 'All of them are made up, and so are the fine grain on the surfaces and the slow drifting. Anything smaller than the wavelength of light has no colour at all.'],
+  ['The body', 'Only the height is measured. The figure is the average of three model bodies, and its bones are drawn by eye to fit inside it. The front is open and the organs are left out, so you can see the skeleton. The skull and the lower legs are missing, because they stay hidden.'],
+  ['The marrow', 'The bone is a pattern of round holes that repeats every 5 mm. Only a small patch is filled with cells, cut flat so you can see in; further out, plain red stands in for them. The young cells sit closer together and more neatly than in life. In front of the cut we left only a few loose cells, so you can see past them.'],
+  ['The cell', 'We took a wedge out of the cell and its nucleus. Of everything between them only the mitochondria are drawn, and only those along the cut; haemoglobin and ribosomes are just a speckled red. The outer wall is drawn much thicker than it is, and all bumps are by eye.'],
+  ['The nucleus', 'The chromatin is bundled into smooth ropes 0.3 µm thick, one shade for each chromosome. In life it is a tangle of far thinner threads, like the few that hang loose in the opening. The number of pores is made up, and the wall is drawn much thicker than it is.'],
   ['The chromatin', 'We have pulled the string of nucleosomes out straight, evenly spaced. That makes it looser and wider than the 24 nm thread it replaces. In the cell it is folded and irregular.'],
-  ['The nucleosome', 'Eight equal balls stand in for the histones, sized to fill the space inside the DNA. Their loose tails are missing, and so is the linker histone.'],
+  ['The nucleosome', 'Eight lumpy balls of the same size stand in for the histones, sized to fill the space inside the DNA. Their loose tails are missing, and so is the linker histone.'],
   ['The double helix', 'The two backbones are smooth tubes. All letters are examples, not a real sequence.'],
   ['The base pair', 'It is perfectly flat. Of each sugar only the first carbon is shown, and the rest of the backbone is left out. Atoms have no hard edge; each ball shows how close its bonded neighbours come.'],
   ['The ruler', 'It is exact for whatever is at the centre of the scene. Things nearer to you look larger, and things further away look smaller, as in any photo.'],
@@ -146,6 +159,11 @@ export function Sources() {
       </ul>
       <footer>
         Open source under the MIT license. <a href="https://github.com/thilo-ai/dna-test">Code on GitHub</a>
+        <br />
+        The light and the matte look were inspired by <a href="https://github.com/Aaryan1524/Visualize">Visualize by Aaryan1524</a>, in particular the{' '}
+        <a href="https://aaryan1524.github.io/Visualize/lessons/turbofan-studio.html">jet engine lesson</a>.
+        <br />
+        The body is based on a model by the <a href="https://github.com/makehumancommunity/makehuman">MakeHuman community</a>, released as CC0.
       </footer>
     </section>
   )

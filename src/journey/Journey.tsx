@@ -27,11 +27,17 @@ export function Journey() {
       setFailed(true)
       return
     }
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
-    const draw = () => {
+    const draw = (now: number) => {
       frame = 0
       const screens = -section.getBoundingClientRect().top / window.innerHeight
       const place = placeAt(Math.min(LENGTH, Math.max(0, screens)))
+      // Keep drawing while something drifts, unless it is off screen or the visitor prefers stillness.
+      if (flight.alive(place) && screens < LENGTH + 1 && !calm.matches) {
+        flight.tick(now)
+        request()
+      }
       const view = flight.draw(place)
       if (ruler.current) drawRuler(ruler.current, view.pixelsPerMetre)
       if (marker.current) marker.current.style.top = `${Math.min(1, depth(view.viewHeight)) * 100}%`

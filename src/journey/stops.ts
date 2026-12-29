@@ -23,7 +23,7 @@ export const STOPS: Stop[] = [
     view: 0.9e-3,
     size: 'Fat cells about 57 µm across',
     title: 'Inside the hip bone',
-    text: 'Red marrow fills the gaps between thin struts of bone. Among the yellow fat cells, islands of young cells are turning into blood. We head for the red one in the middle.',
+    text: 'Red marrow fills the holes in the spongy bone. Among the pale fat cells, islands of young cells are turning into blood. We head for the red one in the middle.',
   },
   {
     id: 'cell',
@@ -31,15 +31,15 @@ export const STOPS: Stop[] = [
     view: 25e-6,
     size: '13.5 µm across',
     title: 'A cell that will become a red blood cell',
-    text: 'It is filling up with haemoglobin, the protein that carries oxygen. In a few days it will push out its nucleus and slip into the bloodstream. Until then, the DNA is still inside.',
+    text: 'It is filling up with haemoglobin, the protein that carries oxygen. In a few days it will push out its nucleus and slip into the bloodstream. Until then, the DNA is still inside. The orange beans are mitochondria, which supply its energy.',
   },
   {
     id: 'nucleus',
     name: 'Nucleus',
     view: 14.5e-6,
-    size: '12 µm across',
+    size: '11 µm across',
     title: 'Through the nucleus',
-    text: 'Pores dot the wall. Inside lie 46 chromosomes, each one a long thread called chromatin. We follow the yellow one.',
+    text: 'Pores dot the wall. Inside lie 46 chromosomes, each one a long thread called chromatin, packed into its own region. We follow the yellow thread.',
   },
   {
     id: 'chromatin',
