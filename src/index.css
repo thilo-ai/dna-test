@@ -88,12 +88,118 @@ a:hover { color: var(--follow); }
 .sources li strong { color: var(--ink); font-weight: 600; }
 .sources footer { margin-top: 5rem; color: var(--quiet); font-size: 0.9375rem; }
 
+/* A finger cannot hit the dots: they lie too close together. It gets one wide strip instead. */
+.ladder .strip { display: none; }
+@media (pointer: coarse) {
+  .ladder button { pointer-events: none; }
+  .ladder .strip { display: block; position: absolute; top: 0; bottom: 0; right: -28px; width: 60px; }
+}
+
+/* Narrow: the model and the scale share the upper part, the text has the lower part to itself. */
 @media (max-aspect-ratio: 115/100) {
-  .shade { background: linear-gradient(0deg, rgb(11 13 16 / 0.94) 30%, transparent 62%), linear-gradient(270deg, rgb(11 13 16 / 0.8), transparent 6rem); }
-  .stop { left: 20px; right: 52px; width: auto; max-width: 34rem; top: auto; bottom: 112px; transform: none; gap: 0.5rem; font-size: 1rem; }
-  .stop h1 { font-size: 2rem; }
-  .stop h2 { font-size: 1.6rem; }
-  .ladder { right: 18px; bottom: 130px; }
+  .shade {
+    background:
+      linear-gradient(transparent calc(var(--free, 50%) - 44px), var(--ground) calc(var(--free, 50%) + 4px)),
+      linear-gradient(270deg, rgb(11 13 16 / 0.8), transparent 6rem);
+  }
+  .stop { left: 20px; right: 20px; width: auto; max-width: 34rem; top: calc(var(--free, 50%) + 4px); transform: none; gap: 0.35rem; font-size: 0.9375rem; line-height: 1.42; }
+  .stop h1 { font-size: 1.625rem; }
+  .stop h2 { font-size: 1.375rem; }
+  .ladder { right: 18px; top: 24px; bottom: calc(100% - var(--free, 50%) + 40px); }
+  .ladder .strip { right: -18px; width: 52px; }
+  .ruler { padding-top: 4px; background: var(--ground); }
+  .ruler p { padding-left: 20px; font-size: 0.8125rem; }
+  .ruler canvas { height: 50px; }
+}
+/* A phone lying on its side. */
+@media (max-height: 480px) and (min-aspect-ratio: 115/100) {
+  .stop { width: 38vw; top: calc(50% - 32px); transform: translateY(-50%); gap: 0.3rem; font-size: 0.8125rem; line-height: 1.38; }
+  .stop h1, .stop h2 { font-size: 1.25rem; }
+  .ladder { top: 20px; bottom: 96px; }
+  .ruler { padding-top: 0; }
+}
+
+.play {
+  position: relative; display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); column-gap: 2vw;
+  height: 100vh; height: 100svh; min-height: 38rem; padding-left: clamp(24px, 5vw, 80px); background: var(--ground);
+}
+.play-panel { align-self: center; display: grid; gap: 1.25rem; font-size: 1.0625rem; }
+.play h2 { font-size: clamp(1.8rem, 3.2vw, 2.9rem); font-weight: 650; }
+.play button { font: inherit; color: inherit; cursor: pointer; }
+.play-size { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0.5rem 0 0; }
+.play-size dt { font-size: 0.875rem; color: var(--quiet); }
+.play-size dd { margin: 0; font-size: 2.25rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.015em; color: var(--follow); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pack label { font-weight: 600; }
+.pack input {
+  display: block; width: 100%; height: 48px; margin: 0; appearance: none; background: none; cursor: pointer; touch-action: pan-y;
+  --fill: linear-gradient(90deg, var(--follow) calc(14px + (100% - 28px) * var(--at)), var(--line) 0);
+}
+.pack input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--fill); }
+.pack input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--fill); }
+.pack input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -12px; border: 0; border-radius: 50%; background: var(--follow); }
+.pack input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--follow); }
+.pack-stages { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.pack-stages button { min-height: 44px; padding: 0; border: 0; background: none; font-size: 0.875rem; line-height: 1.25; color: var(--quiet); }
+.pack-stages button:first-child { text-align: left; }
+.pack-stages button:last-child { text-align: right; }
+.pack-stages button:hover, .pack-stages button[aria-pressed='true'] { color: var(--ink); }
+.pack-stages button[aria-pressed='true'] { font-weight: 600; }
+.play-note { min-height: 4.5em; color: var(--quiet); }
+
+.play-scene { display: grid; grid-template-rows: minmax(0, 1fr) 44px 58px; min-height: 0; padding-bottom: 12px; }
+.play-model { position: relative; min-height: 0; overflow: hidden; }
+.play-model > canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y;
+  mask-image: linear-gradient(90deg, transparent, #000 14%), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.play-model > canvas:active { cursor: grabbing; }
+.play .pull {
+  position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: none; cursor: ew-resize;
+}
+.play .pull::before {
+  content: ''; position: absolute; inset: 12px; border-radius: 50%; background: rgb(11 13 16 / 0.55); border: 3px solid var(--follow);
+}
+.play .pull:hover::before, .play .pull:active::before { background: var(--follow); }
+.play .pull[hidden] { display: none; }
+.play-pairs { display: flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 44px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.play-pairs button { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--follow); text-underline-offset: 0.2em; }
+.play-ruler { display: block; width: 100%; height: 58px; }
+
+@media (max-aspect-ratio: 115/100) {
+  .play { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(17rem, 1fr) auto; height: auto; min-height: 100vh; min-height: 100svh; padding: 0 20px 20px; }
+  .play-scene { order: -1; margin-inline: -20px; grid-template-rows: minmax(0, 1fr) 44px 46px; padding-bottom: 4px; }
+  .play-model > canvas { mask-image: linear-gradient(transparent, #000 10%, #000 88%, transparent); }
+  .play-ruler { height: 46px; }
+  .play-panel { gap: 0.5rem; font-size: 0.9375rem; line-height: 1.42; }
+  .play h2 { font-size: 1.375rem; }
+  .play-size { margin-top: 0.1rem; }
+  .play-size dt { font-size: 0.8125rem; }
+  .play-size dd { font-size: 1.625rem; }
+  .pack input { height: 44px; }
+  .play-note { min-height: 4.3em; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 115/100) {
+  .play { min-height: 0; height: auto; grid-template-columns: 42vw minmax(0, 1fr); }
+  .play-panel { gap: 0.4rem; padding-block: 16px; font-size: 0.875rem; }
+  .play h2 { font-size: 1.25rem; }
+  .play-size dd { font-size: 1.5rem; }
+  .play-size { margin: 0; }
+}
+
+/* For visitors who prefer stillness. */
+.picture {
+  display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); align-items: center; gap: 4vw; max-width: 84rem; margin-inline: auto;
+  padding: clamp(32px, 5vw, 72px) clamp(20px, 5vw, 80px);
+}
+.picture-text { display: grid; gap: 0.9rem; font-size: 1.0625rem; }
+.picture h1 { font-size: clamp(2rem, 4.4vw, 3.6rem); font-weight: 650; }
+.picture h2 { font-size: clamp(1.6rem, 3.2vw, 2.75rem); font-weight: 650; }
+.picture-view canvas { display: block; width: 100%; height: auto; }
+.picture-view .picture-ruler { height: 58px; }
+.picture-failed { padding: 24px; text-align: center; }
+@media (max-aspect-ratio: 115/100) {
+  .picture { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
 @media (max-width: 700px) {
   .sources table, .sources tbody, .sources tr, .sources th, .sources td { display: block; width: auto !important; }

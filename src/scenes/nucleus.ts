@@ -7,11 +7,11 @@ import { BEADS } from './dna'
 import { Builder, random, type Scene } from './kit'
 
 const UM = 1e-6
-const RADIUS = CELL.nucleus / UM / 2
+export const RADIUS = CELL.nucleus / UM / 2
 const CHROMOSOMES = 46
 /** Drawn far thicker than in life, or the cut would not show it. */
 const WALL = 0.14
-const INSIDE = RADIUS - WALL
+export const INSIDE = RADIUS - WALL
 
 const UP = new THREE.Vector3(0, 1, 0)
 const ORIGIN = new THREE.Vector3()
@@ -37,14 +37,12 @@ function rope(points: THREE.Vector3[]) {
 }
 
 /**
- * Chromatin packed into ropes that fill the nucleus. Each rope wanders over a crooked grid and never
- * enters a place twice; each chromosome keeps to its own region. Only the part near the cut is built.
+ * Paths that fill the nucleus. Each one wanders over a crooked grid and never enters a place twice; each
+ * chromosome keeps to its own region. `leaveOut` drops the places that are not needed.
  */
-function packed() {
+export function wander(grid: number, inside: number, leaveOut: (p: THREE.Vector3) => boolean) {
   const rand = random(31)
-  const GRID = 0.34
-  const DEEP = 1.5
-  const n = Math.ceil(RADIUS / GRID)
+  const n = Math.ceil(RADIUS / grid)
   const homes = Array.from({ length: CHROMOSOMES }, (_, i) => {
     const y = 1 - (2 * (i + 0.5)) / CHROMOSOMES
     const s = Math.sqrt(1 - y * y)
@@ -56,9 +54,8 @@ function packed() {
     for (let y = -n; y <= n; y++)
       for (let z = -n; z <= n; z++) {
         const jitter = () => (rand() - 0.5) * 0.2
-        const at = new THREE.Vector3(x * GRID + jitter(), y * GRID + jitter(), z * GRID + jitter())
-        const behind = behindCut(at)
-        if (at.length() > INSIDE - 0.17 || behind < -0.12 || behind > DEEP) continue
+        const at = new THREE.Vector3(x * grid + jitter(), y * grid + jitter(), z * grid + jitter())
+        if (at.length() > inside || leaveOut(at)) continue
         let owner = 0
         homes.forEach((h, i) => {
           if (h.distanceToSquared(at) < homes[owner].distanceToSquared(at)) owner = i
@@ -66,7 +63,7 @@ function packed() {
         free.set(key(x, y, z), { cell: [x, y, z], at, owner })
       }
 
-  const strands: THREE.BufferGeometry[][] = Array.from({ length: CHROMOSOMES }, () => [])
+  const paths: THREE.Vector3[][][] = Array.from({ length: CHROMOSOMES }, () => [])
   const STEPS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
   while (free.size) {
     const [start, first] = free.entries().next().value!
@@ -83,10 +80,20 @@ function packed() {
       points.push(here.at)
     }
     if (points.length === 1) points.push(first.at.clone().add(new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).setLength(0.12)))
-    strands[first.owner].push(...rope(points))
+    paths[first.owner].push(points)
   }
-  return strands.filter((s) => s.length).map((s) => mergeGeometries(s))
+  return paths
 }
+
+/** Chromatin packed into ropes. Only the part near the cut is built. */
+function packed() {
+  const DEEP = 1.5
+  const paths = wander(0.34, INSIDE - 0.17, (p) => behindCut(p) < -0.12 || behindCut(p) > DEEP)
+  return paths.filter((p) => p.length).map((p) => mergeGeometries(p.flatMap(rope)))
+}
+
+/** One shade for each chromosome. */
+export const shadeOf = (i: number, light: number) => new THREE.Color().setHSL(0.6 + 0.24 * ((i * 0.618) % 1), 0.5, 0.26 + 0.18 * light)
 
 export function nucleus(): Scene {
   const matte = { rim: 0.8, grain: 9, breathes: true, cut: CUT }
@@ -116,8 +123,7 @@ export function nucleus(): Scene {
   const rand = random(23)
   const ropes = new Builder({ rim: 0.45, grain: 16, cut: CUT, nest: 1, girth: ROPE, shade: deep(CUT, 0.9, 2.2, 0.45) })
   packed().forEach((region, i) => {
-    const color = new THREE.Color().setHSL(0.6 + 0.24 * ((i * 0.618) % 1), 0.5, 0.26 + 0.18 * rand())
-    ropes.mesh(region, `#${color.getHexString()}`)
+    ropes.mesh(region, `#${shadeOf(i, rand()).getHexString()}`)
   })
 
   // A few single threads hang loose in the opening. Beside the ropes they show how thin one thread is.

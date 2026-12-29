@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { PHONE } from '../device'
 
 const vertexShader = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }'
 const pass = (uniforms: Record<string, THREE.IUniform>, fragmentShader: string) =>
@@ -123,6 +124,12 @@ export class Picture {
   draw(world: THREE.Scene, camera: THREE.PerspectiveCamera, shading: number, glow: number) {
     this.renderer.setRenderTarget(this.scene)
     this.renderer.render(world, camera)
+    if (PHONE) {
+      // Straight from the scene to the screen: no contact shading and no glow.
+      this.develop.uniforms.tScene.value = this.scene.texture
+      this.run(this.develop, null)
+      return
+    }
     if (shading > 0.01) {
       this.shade.uniforms.uProjection.value.copy(camera.projectionMatrix)
       this.shade.uniforms.uUnproject.value.copy(camera.projectionMatrixInverse)

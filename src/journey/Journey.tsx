@@ -1,14 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Flight } from './flight'
 import { drawRuler, formatLength } from './ruler'
 import { LENGTH, placeAt, restAt, STOPS } from './stops'
 
 /** Position of a length on the metre-to-nanometre scale at the side: 0 at the top, 1 at the bottom. */
 const depth = (metres: number) => (Math.log10(3) - Math.log10(metres)) / (Math.log10(3) + 9)
+/** The same layout as the narrow one in the styles. */
+const NARROW = window.matchMedia('(max-aspect-ratio: 115/100)')
+/** Where a finger finds each stop on the scale: the stops lie closer together than fingers are wide. */
+function fingerSpots(height: number) {
+  const gap = Math.min(32, height / STOPS.length)
+  const spots = STOPS.map((s) => depth(s.view) * height)
+  spots.forEach((_, i) => i && (spots[i] = Math.max(spots[i], spots[i - 1] + gap)))
+  for (let i = spots.length - 1; i >= 0; i--) spots[i] = Math.min(spots[i], height - (spots.length - 1 - i) * gap)
+  return spots
+}
 const MARKS: [number, string][] = [[1, '1 m'], [1e-3, '1 mm'], [1e-6, '1 µm'], [1e-9, '1 nm']]
 
+/** One screen of scrolling. It does not change when a phone hides its address bar, unlike the window. */
+const screenOf = (track: HTMLElement | null) => (track?.offsetHeight ?? 0) / (LENGTH + 1)
+
 export function Journey() {
-  const track = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const foot = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const ruler = useRef<HTMLCanvasElement>(null)
   const marker = useRef<HTMLDivElement>(null)
@@ -27,14 +42,14 @@ export function Journey() {
       setFailed(true)
       return
     }
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     const draw = (now: number) => {
       frame = 0
-      const screens = -section.getBoundingClientRect().top / window.innerHeight
+      const screens = -section.getBoundingClientRect().top / screenOf(section)
       const place = placeAt(Math.min(LENGTH, Math.max(0, screens)))
-      // Keep drawing while something drifts, unless it is off screen or the visitor prefers stillness.
-      if (flight.alive(place) && screens < LENGTH + 1 && !calm.matches) {
+      if (screens > LENGTH + 1.5) return
+      // Keep drawing while something drifts.
+      if (flight.alive(place) && screens < LENGTH + 1) {
         flight.tick(now)
         request()
       }
@@ -47,7 +62,7 @@ export function Journey() {
         const shown = Math.max(0, 1 - Math.abs(place - i) * 5)
         el.style.opacity = String(shown)
         el.style.visibility = shown > 0 ? 'visible' : 'hidden'
-        el.style.translate = `0 ${(i - place) * 90}px`
+        el.style.translate = `0 ${(i - place) * (NARROW.matches ? 30 : 90)}px`
       })
       setCurrent(Math.round(place))
     }
@@ -55,13 +70,20 @@ export function Journey() {
       frame ||= requestAnimationFrame(draw)
     }
     const resize = () => {
-      flight.resize(screen.clientWidth, screen.clientHeight)
+      const height = screen.clientHeight
+      let free = height
+      if (NARROW.matches) {
+        const tallest = Math.max(...texts.current.map((el) => el?.offsetHeight ?? 0))
+        free = height - (foot.current?.offsetHeight ?? 0) - tallest - 8
+      }
+      stage.current?.style.setProperty('--free', `${free}px`)
+      flight.resize(screen.clientWidth, height, free)
       request()
     }
     const observer = new ResizeObserver(resize)
     observer.observe(screen)
     resize()
-    document.fonts.ready.then(request)
+    document.fonts.ready.then(resize)
     window.addEventListener('scroll', request, { passive: true })
     return () => {
       cancelAnimationFrame(frame)
@@ -71,15 +93,22 @@ export function Journey() {
     }
   }, [])
 
+  /** A tap on the scale goes to the nearest stop. */
+  const tap = (e: MouseEvent) => {
+    const box = e.currentTarget.getBoundingClientRect()
+    const y = e.clientY - box.top
+    const far = fingerSpots(box.height).map((spot) => Math.abs(spot - y))
+    goTo(far.indexOf(Math.min(...far)))
+  }
+
   const goTo = (i: number) => {
-    const top = (track.current?.offsetTop ?? 0) + restAt(i) * window.innerHeight
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.scrollTo({ top, behavior: calm ? 'instant' : 'smooth' })
+    const top = (track.current?.offsetTop ?? 0) + restAt(i) * screenOf(track.current)
+    window.scrollTo({ top, behavior: 'smooth' })
   }
 
   return (
-    <main ref={track} className="track" style={{ height: `${(LENGTH + 1) * 100}vh` }}>
-      <div className="stage">
+    <div ref={track} className="track" style={{ height: `${(LENGTH + 1) * 100}vh` }}>
+      <div ref={stage} className="stage">
         <canvas ref={canvas} className="view" aria-hidden="true" />
         <div className="shade" />
         {failed && <p className="failed">This journey needs WebGL, which your browser has turned off or does not support.</p>}
@@ -91,7 +120,7 @@ export function Journey() {
             <p>{stop.text}</p>
             {i === STOPS.length - 1 && (
               <p>
-                <a href="#sources">See where every size comes from</a>
+                <a href="#play">Now take the DNA in your own hands</a>
               </p>
             )}
           </section>
@@ -115,15 +144,16 @@ export function Journey() {
             </button>
           ))}
           <div ref={marker} className="marker" />
+          <div className="strip" onClick={tap} />
         </nav>
 
-        <div className="ruler">
+        <div ref={foot} className="ruler">
           <p>
             The view is <span ref={reading} className="reading" /> tall
           </p>
           <canvas ref={ruler} aria-hidden="true" />
         </div>
       </div>
-    </main>
+    </div>
   )
 }

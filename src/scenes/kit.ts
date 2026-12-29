@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PHONE } from '../device'
 
 export type Vec = [number, number, number]
 
@@ -171,6 +172,21 @@ const OPEN_START = `
   vec2 aside = pow(abs(vPlace.xy - uOpening.xy) / uOpening.zw, vec2(uOpeningEdge.x));
   if (vPlace.z > uOpeningEdge.y && aside.x + aside.y < 1.0) discard;`
 
+/** Tiny bumps. Phones leave them out. */
+const GRAIN = `vec3 q = vPlace * uLook.z;
+        vec3 qx = dFdx(q), qy = dFdy(q);
+        // Grain finer than a pixel would only flicker.
+        float fine = 1.0 - smoothstep(0.25, 0.8, max(length(qx), length(qy)));
+        if (uLook.z > 0.0 && fine > 0.0 && !isFace) {
+          vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
+          float size = (length(px) + length(py)) / max(1e-9, length(qx) + length(qy));
+          float height = (noise(q) + 0.5 * noise(q * 2.1 + 7.0)) * 0.16 * size * fine;
+          vec3 r1 = cross(py, normal), r2 = cross(normal, px);
+          float area = dot(px, r1) * faceDirection;
+          vec3 slope = sign(area) * (dFdx(height) * r1 + dFdy(height) * r2);
+          normal = normalize(max(abs(area), 1e-20) * normal - slope);
+        }`
+
 /** A matte surface in studio light: fine grain, a soft glow along its edges, and haze in the distance. */
 function matte(opacity: { value: number }, finish: Finish, side: THREE.Side) {
   const { cut, solid, hollow, shade, opening } = finish
@@ -271,19 +287,7 @@ function matte(opacity: { value: number }, finish: Finish, side: THREE.Side) {
             : ''
         }
         diffuseColor.rgb *= mix(uShadeDark, 1.0, smoothstep(0.0, 1.0, dot(onFace, uShadeWay.xyz) + uShadeWay.w));
-        vec3 q = vPlace * uLook.z;
-        vec3 qx = dFdx(q), qy = dFdy(q);
-        // Grain finer than a pixel would only flicker.
-        float fine = 1.0 - smoothstep(0.25, 0.8, max(length(qx), length(qy)));
-        if (uLook.z > 0.0 && fine > 0.0 && !isFace) {
-          vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition);
-          float size = (length(px) + length(py)) / max(1e-9, length(qx) + length(qy));
-          float height = (noise(q) + 0.5 * noise(q * 2.1 + 7.0)) * 0.16 * size * fine;
-          vec3 r1 = cross(py, normal), r2 = cross(normal, px);
-          float area = dot(px, r1) * faceDirection;
-          vec3 slope = sign(area) * (dFdx(height) * r1 + dFdy(height) * r2);
-          normal = normalize(max(abs(area), 1e-20) * normal - slope);
-        }
+        ${PHONE ? '' : GRAIN}
         float facing = saturate(dot(smoothNormal, normalize(-seen)));
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.3, 0.62), uLook.w * smoothstep(0.6, 0.86, facing));
         float edge = isFace ? 0.0 : pow(1.0 - facing, 2.6);
@@ -327,14 +331,14 @@ export const uneven = (d: THREE.Vector3, seed: number) =>
     0.5 * Math.sin(7.9 * d.z + seed * 1.3) * Math.sin(6.7 * d.x + seed * 2.9)) /
   2.5
 
-const BALL_FINE = new THREE.IcosahedronGeometry(1, 12)
-const BALL = new THREE.IcosahedronGeometry(1, 5)
+const BALL_FINE = new THREE.IcosahedronGeometry(1, PHONE ? 7 : 12)
+const BALL = new THREE.IcosahedronGeometry(1, PHONE ? 3 : 5)
 const BALL_ROUGH = new THREE.IcosahedronGeometry(1, 2)
 const TUBE = new THREE.CylinderGeometry(1, 1, 1, 24, 1)
 const lump = (detail: number, seed: number) => shapeBall(new THREE.IcosahedronGeometry(1, detail), (d) => 1 + 0.07 * uneven(d, seed))
-const LUMP_FINE = lump(16, 2.4)
-const LUMP = lump(9, 2.4)
-const LUMP_ROUGH = lump(5, 5.1)
+const LUMP_FINE = lump(PHONE ? 9 : 16, 2.4)
+const LUMP = lump(PHONE ? 5 : 9, 2.4)
+const LUMP_ROUGH = lump(PHONE ? 3 : 5, 5.1)
 /** The lump that still looks round where it appears largest: a radius seen from a distance. */
 export const roundLump = (radius: number, distance: number): Shape =>
   radius > 0.25 * distance ? 'fineLump' : radius > 0.08 * distance ? 'lump' : 'roughLump'

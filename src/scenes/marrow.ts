@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { PHONE } from '../device'
 import { CELL, MARROW as M } from '../sizes'
 import { MARROW_SITE } from './body'
 import { Builder, random, roundLump, type Scene } from './kit'
@@ -17,8 +18,10 @@ export function marrow(): Scene {
   // The tile we fly into is finer than the ones around it, which never come close.
   const bone = new Builder({ rim: 0.55, grain: 45 })
   const tiles: THREE.Vector3[] = []
-  for (let x = -6; x <= 6; x++) for (let y = -4; y <= 4; y++) if (x || y) tiles.push(new THREE.Vector3(x * TILE, y * TILE, 0))
-  bone.repeat(spongeTile(80), BONE, [new THREE.Vector3()]).repeat(spongeTile(50), BONE, tiles)
+  // A phone held upright sees fewer of them to the sides.
+  const SIDE = PHONE ? 3 : 6
+  for (let x = -SIDE; x <= SIDE; x++) for (let y = -4; y <= 4; y++) if (x || y) tiles.push(new THREE.Vector3(x * TILE, y * TILE, 0))
+  bone.repeat(spongeTile(PHONE ? 54 : 80), BONE, [new THREE.Vector3()]).repeat(spongeTile(PHONE ? 32 : 50), BONE, tiles)
   // Further off, plain red stands in for the marrow that fills the holes.
   const floor = new Builder({ rim: 0, grain: 60 })
   floor.mesh(new THREE.PlaneGeometry(13 * TILE, 9 * TILE).translate(0, 0, BOTTOM + 0.12), '#571f26')
@@ -74,16 +77,16 @@ export function marrow(): Scene {
     }
   }
   const own = mm(CELL.diameter) / 2 + 0.001
-  pack(fat, 14000, 0.95, 0.2, 0.16, () => mm(M.fatCell) * (0.85 + rand() * 0.3), () => FAT)
+  pack(fat, PHONE ? 3500 : 14000, PHONE ? 0.8 : 0.95, 0.2, 0.16, () => mm(M.fatCell) * (0.85 + rand() * 0.3), () => FAT)
   // Young cells crowd around ours, and fill the gaps between the fat cells further out.
   const youngSize = () => mm(M.youngCells[Math.floor(rand() * M.youngCells.length)])
   const youngColor = () => YOUNG[Math.floor(rand() * YOUNG.length)]
-  pack(young, 30000, 0.22, own, 0.06, youngSize, youngColor)
-  pack(young, 40000, 0.6, 0.2, 0.05, youngSize, youngColor)
+  pack(young, PHONE ? 9000 : 30000, 0.22, own, 0.06, youngSize, youngColor)
+  pack(young, PHONE ? 5000 : 40000, PHONE ? 0.45 : 0.6, 0.2, 0.05, youngSize, youngColor)
 
   // Loose cells between us and the cut face, at depths from 0.05 to 3 mm. Each keeps clear of the line
   // of flight by a share of its own depth, so near and far ones stream past at different speeds.
-  const LOOSE = 340
+  const LOOSE = PHONE ? 130 : 340
   for (let i = 0; i < LOOSE; i++) {
     const depth = 0.05 * 60 ** Math.sqrt((i + rand()) / LOOSE)
     const around = rand() * 2 * Math.PI

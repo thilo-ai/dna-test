@@ -33,6 +33,8 @@ export const DNA = {
   /** Only for the plain thread seen from afar. Close up, the shapes come from the atoms in src/structures. */
   diameter: 2 * nm,
   fibre: 24 * nm,
+  /** All 46 chromosomes of one cell of a man, laid end to end: 6.27 billion base pairs. */
+  perCell: 2.05,
 }
 
 export const NUCLEOSOME = {

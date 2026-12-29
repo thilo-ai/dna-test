@@ -2,6 +2,8 @@
 
 One continuous flight, driven by scrolling: a human body, the bone marrow, a cell that will become a red blood cell, its nucleus, the chromatin, one nucleosome, the double helix, and the atoms of one base pair. A ruler on screen is right the whole way, from metres to nanometres.
 
+After the flight, visitors can play with the DNA: turn it by dragging, pull the two strands apart, and pack it with a slider from a loose thread to beads on a string to a full nucleus. Visitors who prefer reduced motion get a series of still pictures instead of the flight.
+
 Everything has matte surfaces in soft studio light, with a dark glow behind it. The sizes are real, and the site lists a source for each one along with what is simplified.
 
 ## Run it
@@ -23,6 +25,9 @@ npm run build
 - `src/scenes/figure.bin` and `figure.json` are the human figure and its joints. `tools/figure.ts` makes them from the MakeHuman model; it is not part of the build. `src/scenes/skeleton.ts` builds the bones that fit inside.
 - `src/journey/stops.ts` holds the stops, their texts and the pace of the scroll.
 - `src/journey/ruler.ts` draws the ruler from the same number that sets the camera distance.
+- `src/journey/Pictures.tsx` shows one still picture per stop when the system asks for reduced motion.
+- `src/play/` is the part to play with. `Play.tsx` holds the controls and `playground.ts` draws. `thread.ts` winds the thread around the nucleosomes without changing its length, `helix.ts` parts the strands, and `tangle.ts` packs the nucleus.
+- `src/device.ts` decides what counts as a phone. Phones get fewer cells, simpler shapes and surfaces, and no contact shading or glow.
 - `src/Sources.tsx` lists the sources and the simplifications.
 
 ## Deploy
